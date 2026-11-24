@@ -19,9 +19,12 @@ import {
   getSavedQuestions
 } from '$lib/server/savedQuestions.js';
 
+import { getPracticeTopics } from '$lib/server/topicPractice.js';
+
 
 export async function load({
-  locals
+  locals,
+  url
 }) {
   if (!locals.user) {
     redirect(
@@ -51,7 +54,8 @@ export async function load({
     tests,
     dueQuestions,
     leitnerVisualization,
-    savedQuestions
+    savedQuestions,
+    practiceTopics
   ] =
     await Promise.all([
       getStudentDashboardSummary(
@@ -72,7 +76,9 @@ export async function load({
 
       getSavedQuestions(
         userId
-      )
+      ),
+
+      getPracticeTopics()
     ]);
 
 
@@ -90,6 +96,9 @@ export async function load({
     leitnerVisualization,
 
     savedQuestions,
+
+    practiceTopics,
+    section: url.searchParams.get('section') === 'topics' ? 'topics' : 'tests',
 
     savedCount:
       savedQuestions.length,

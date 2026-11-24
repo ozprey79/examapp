@@ -1,4 +1,5 @@
 <script>
+  import { deserialize } from '$app/forms';
   import QuestionCard
     from '$lib/components/exam/QuestionCard.svelte';
 
@@ -27,7 +28,10 @@
     'Back to Revision',
 
   finishLabel =
-    'Finish Revision'
+    'Finish Revision',
+
+  answerAction = '?/answer',
+  emptyMessage = 'There are currently no questions in this revision mode.'
 } = $props();
 
 
@@ -42,6 +46,8 @@ let results =
 
 let checking =
   $state(false);
+
+let answerError = $state('');
 
   
 const selectedAnswer =
@@ -156,6 +162,8 @@ function selectAnswer(index) {
 
 
     checking = true;
+    answerError = '';
+    const questionId = currentQuestion.id;
 
 
     try {
@@ -179,28 +187,26 @@ function selectAnswer(index) {
 
       const response =
         await fetch(
-          '?/answer',
+          answerAction,
           {
             method: 'POST',
+            headers: {
+              accept: 'application/json',
+              'x-sveltekit-action': 'true'
+            },
             body: formData
           }
         );
 
 
-      if (!response.ok) {
-        console.error(
-          'Failed to check answer.'
-        );
-
+      const responseData = deserialize(await response.text());
+      if (responseData.type !== 'success' || !responseData.data?.success) {
+        answerError = responseData.data?.message ?? 'Could not check your answer. Please try again.';
         return;
       }
-
-
-      const responseData =
-        await response.json();
-results[
-  currentQuestion.id
-] = responseData.data;
+      results[questionId] = responseData.data;
+    } catch {
+      answerError = 'Could not check your answer. Please try again.';
     } finally {
       checking =
         false;
@@ -209,11 +215,12 @@ results[
 
 
 function previousQuestion() {
-  if (currentIndex <= 0) {
+  if (checking || currentIndex <= 0) {
     return;
   }
 
   currentIndex -= 1;
+  answerError = '';
 }
 
 
@@ -275,13 +282,11 @@ function nextQuestion() {
       </h2>
 
       <p>
-        There are currently no
-        questions in this revision
-        mode.
+        {emptyMessage}
       </p>
 
       <a href={backHref}>
-        Back to Revision
+        {completeLabel}
       </a>
 
     </section>
@@ -368,13 +373,17 @@ function nextQuestion() {
 
     {/if}
 
+    {#if answerError}
+      <p class="answer-error" role="alert">{answerError}</p>
+    {/if}
+
      <div class="revision-controls">
 
   <button
     class="secondary"
     type="button"
     onclick={previousQuestion}
-    disabled={currentIndex === 0}
+    disabled={checking || currentIndex === 0}
   >
     ← Previous
   </button>
@@ -441,6 +450,7 @@ function nextQuestion() {
 
 
 <style>
+  .answer-error { color: var(--danger); }
   .revision-player {
     width:
       min(

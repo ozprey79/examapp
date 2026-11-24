@@ -20,11 +20,17 @@
   import ModuleKnowledgeMap
     from "$lib/components/dashboard/ModuleKnowledgeMap.svelte";
 
+  import TopicPracticePanel from "$lib/components/dashboard/TopicPracticePanel.svelte";
+
 
   let { data } = $props();
 
   let activeSection =
     $state("tests");
+
+  $effect(() => {
+    activeSection = data.section ?? "tests";
+  });
 
 
   let selectedSavedId =
@@ -458,6 +464,18 @@
         Saved
       </button>
 
+      <button
+        id="topics-tab"
+        type="button"
+        role="tab"
+        class:active={activeSection === "topics"}
+        aria-selected={activeSection === "topics"}
+        aria-controls="topics-panel"
+        onclick={() => { activeSection = "topics"; }}
+      >
+        Topic practice
+      </button>
+
     </div>
 
 
@@ -800,6 +818,18 @@
            TESTS
       =================================================== -->
 
+      {:else if activeSection === "topics"}
+
+        <div
+          id="topics-panel"
+          class="panel-block"
+          role="tabpanel"
+          tabindex="0"
+          aria-labelledby="topics-tab"
+        >
+          <TopicPracticePanel topics={data.practiceTopics ?? []} />
+        </div>
+
       {:else}
 
         <section
@@ -879,7 +909,7 @@
        SUPPORTING VISUALIZATION
   ======================================================= -->
 
-  {#if activeSection !== "tests"}
+  {#if ["results", "leitner", "saved"].includes(activeSection)}
     <section
       class="dashboard-viz"
       aria-label="Section visualization"
