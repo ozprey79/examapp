@@ -22,6 +22,7 @@
     eyebrow={data.subtopic ? `Topic practice · ${data.topic}` : 'Topic practice · All subtopics'}
     {backHref}
     {answerAction}
+    showNavigator
     exitLabel="Choose another topic"
     completeTitle="Topic practice complete"
     completeLabel="Choose another topic"

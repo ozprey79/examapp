@@ -10,7 +10,7 @@
   const questionCount = $derived(selectedSubtopic
     ? subtopics.find((item) => item.name === selectedSubtopic)?.questionCount ?? 0
     : topic?.questionCount ?? 0);
-  const practiceCount = $derived(Math.min(limit, questionCount));
+  const practiceCount = $derived(limit === 'all' ? questionCount : Math.min(limit, questionCount));
   const totalQuestions = $derived(topics.reduce((sum, item) => sum + item.questionCount, 0));
 </script>
 
@@ -57,6 +57,7 @@
           <option value={10}>Up to 10 questions</option>
           <option value={20}>Up to 20 questions</option>
           <option value={50}>Up to 50 questions</option>
+          <option value="all">All matching questions{topic ? ` (${questionCount})` : ''}</option>
         </select>
       </label>
     </div>

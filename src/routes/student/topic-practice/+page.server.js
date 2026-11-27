@@ -12,9 +12,10 @@ function requireStudent(locals) {
 function getSelection(url) {
   const topic = url.searchParams.get('topic')?.trim();
   const subtopic = url.searchParams.get('subtopic')?.trim() || null;
-  const limit = Number(url.searchParams.get('limit') ?? 20);
-  if (!topic || ![10, 20, 50].includes(limit)) {
-    error(400, 'Choose a topic and a practice size of 10, 20, or 50 questions.');
+  const rawLimit = url.searchParams.get('limit') ?? '20';
+  const limit = rawLimit === 'all' ? 'all' : Number(rawLimit);
+  if (!topic || (limit !== 'all' && ![10, 20, 50].includes(limit))) {
+    error(400, 'Choose a topic and a practice size of 10, 20, 50, or all matching questions.');
   }
   return { topic, subtopic, limit };
 }

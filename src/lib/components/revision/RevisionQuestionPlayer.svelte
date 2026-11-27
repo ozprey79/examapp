@@ -1,5 +1,6 @@
 <script>
   import { deserialize } from '$app/forms';
+  import PracticeQuestionNavigator from './PracticeQuestionNavigator.svelte';
   import QuestionCard
     from '$lib/components/exam/QuestionCard.svelte';
 
@@ -31,6 +32,7 @@
     'Finish Revision',
 
   answerAction = '?/answer',
+  showNavigator = false,
   emptyMessage = 'There are currently no questions in this revision mode.'
 } = $props();
 
@@ -86,6 +88,14 @@ const submitted =
       currentIndex >=
         questions.length
     );
+
+  const checkedCount = $derived(questions.filter((question) => results[question.id]).length);
+
+  function navigateToQuestion(index) {
+    if (checking || index < 0 || index >= questions.length) return;
+    currentIndex = index;
+    answerError = '';
+  }
 
 
   const isLastQuestion =
@@ -272,6 +282,17 @@ function nextQuestion() {
 
   </header>
 
+  {#if showNavigator && questions.length > 0}
+    <PracticeQuestionNavigator
+      {questions}
+      {currentIndex}
+      {answers}
+      {results}
+      disabled={checking}
+      onNavigate={navigateToQuestion}
+    />
+  {/if}
+
 
   {#if questions.length === 0}
 
@@ -305,9 +326,7 @@ function nextQuestion() {
 </h2>
 
       <p>
-        You revised
-        {questions.length}
-        questions.
+        You checked {checkedCount} of {questions.length} questions.
       </p>
 
       <a href={backHref}>

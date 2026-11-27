@@ -37,7 +37,7 @@ export async function getTopicPracticeQuestions({ topic, subtopic, limit }) {
       AND ($2::text IS NULL OR btrim(topic) = $2)
     ORDER BY random()
     LIMIT $3
-  `, [topic, subtopic, limit]);
+  `, [topic, subtopic, limit === 'all' ? null : limit]);
   return rows;
 }
 
